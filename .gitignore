@@ -1,0 +1,12 @@
+*.apk
+*.zip
+*.p12
+*.jks
+*.keystore
+*.dpapi
+*.key
+*.pem
+*.token
+build/
+.gradle/
+local.properties

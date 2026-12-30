@@ -1,0 +1,7 @@
+id=about_gradient
+name=About Gradient
+version=0.7-beta
+versionCode=7
+author=mureqo
+description=ColorOS-inspired About device in compatible Android Settings via LSPosed. Real ROM and hardware information, no spoofing.
+updateJson=https://raw.githubusercontent.com/mureqo/about-gradient/main/update.json
