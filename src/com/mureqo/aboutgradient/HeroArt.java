@@ -1,21 +1,114 @@
 package com.mureqo.aboutgradient;
+
 import android.graphics.*;
 import android.graphics.drawable.Drawable;
-public final class HeroArt extends Drawable {
- private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);private final float radius;private final RectF rect=new RectF();private final Path clip=new Path(),warm=new Path(),wave=new Path(),edge=new Path();private Shader base,heat,ocean,scrim;private int alpha=255;
- public HeroArt(float radius){this.radius=radius;}
- @Override protected void onBoundsChange(Rect b){super.onBoundsChange(b);if(b.width()<=0||b.height()<=0){base=null;return;}rect.set(b);float l=b.left,t=b.top,w=b.width(),h=b.height(),r=b.right,bot=b.bottom;
-  clip.reset();clip.addRoundRect(rect,radius,radius,Path.Direction.CW);
-  base=new LinearGradient(l,t,r,bot,new int[]{0xff11101a,0xff231525,0xff301e32},null,Shader.TileMode.CLAMP);
-  warm.reset();warm.moveTo(l+w*.17f,t);warm.lineTo(r,t);warm.lineTo(r,bot);warm.lineTo(l+w*.04f,bot);warm.cubicTo(l+w*.18f,t+h*.70f,l+w*.79f,t+h*.49f,l+w*.81f,t);warm.close();
-  heat=new LinearGradient(l+w*.20f,t+h*.67f,r,t+h*.03f,new int[]{0xff4b142c,0xffa24839,0xffe6a14e},new float[]{0f,.59f,1f},Shader.TileMode.CLAMP);
-  wave.reset();wave.moveTo(l,bot);wave.lineTo(l,t+h*.95f);wave.cubicTo(l+w*.16f,t+h*.62f,l+w*.49f,t+h*.54f,l+w*.70f,t+h*.68f);wave.cubicTo(l+w*.88f,t+h*.74f,l+w*.99f,t+h*.88f,r,bot);wave.close();
-  ocean=new LinearGradient(l,t+h*.65f,r,bot,new int[]{0xff9a3757,0xff633a8e,0xff315799},new float[]{0f,.50f,1f},Shader.TileMode.CLAMP);
-  edge.reset();edge.moveTo(l,t+h*.95f);edge.cubicTo(l+w*.16f,t+h*.62f,l+w*.49f,t+h*.54f,l+w*.70f,t+h*.68f);edge.cubicTo(l+w*.88f,t+h*.74f,l+w*.99f,t+h*.88f,r,bot);
-  scrim=new LinearGradient(l,t,l,bot,new int[]{0x08000000,0x77000000,0x77000000,0x12000000},new float[]{0f,.32f,.69f,1f},Shader.TileMode.CLAMP);
- }
- @Override public void draw(Canvas c){if(base==null)return;int n=c.save();c.clipPath(clip);p.setAlpha(alpha);p.setStyle(Paint.Style.FILL);p.setShader(base);c.drawRect(rect,p);p.setShader(heat);c.drawPath(warm,p);p.setShader(ocean);c.drawPath(wave,p);p.setStyle(Paint.Style.STROKE);p.setShader(null);p.setColor(0x55ffb9ae);p.setStrokeWidth(Math.max(1f,rect.width()*.003f));c.drawPath(edge,p);p.setStyle(Paint.Style.FILL);p.setAlpha(alpha);p.setShader(scrim);c.drawRect(rect,p);p.setShader(null);c.restoreToCount(n);}
- @Override public void setAlpha(int a){alpha=a;invalidateSelf();}
- @Override public void setColorFilter(ColorFilter f){p.setColorFilter(f);invalidateSelf();}
- @Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
+
+/** Two intersecting arcs. The artwork is local and independent of the detected ROM. */
+final class HeroArt extends Drawable {
+    private static final Shader.TileMode CLAMP = Shader.TileMode.CLAMP;
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+    private final Paint shade = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path clip = new Path(), sun = new Path(), ribbon = new Path(), edge = new Path();
+    private final Rect text = new Rect();
+    private final float radius;
+    private int protectedWidth, protectedHeight;
+    private final Shader sky = new RadialGradient(994, 415, 875,
+        new int[] {0xffac2f04, 0xff591205, 0xff1d0b09, 0xff08080b},
+        new float[] {0, .38f, .74f, 1}, CLAMP);
+    private final Shader hot = new LinearGradient(565, 605, 896, 4,
+        new int[] {0xff700d16, 0xffd03105, 0xffff6608, 0xffffa12a, 0xffffd681},
+        new float[] {0, .26f, .56f, .85f, 1}, CLAMP);
+    private final Shader glow = new RadialGradient(485, 825, 635,
+        new int[] {0xffff281b, 0x9cff2717, 0x00ff3710},
+        new float[] {0, .42f, 1}, CLAMP);
+    private final Shader spectrum = new LinearGradient(0, 695, 975, 996,
+        new int[] {0xfffa3927, 0xffff2545, 0xffbb2679, 0xff663ecd, 0xff314ffd, 0xff68b2ff},
+        new float[] {0, .2f, .42f, .63f, .84f, 1}, CLAMP);
+    private final Shader depth = new LinearGradient(555, 741, 436, 1010,
+        new int[] {0x00190a4d, 0x3414044e, 0xb304073f},
+        new float[] {0, .42f, 1}, CLAMP);
+    private final Shader rim = new LinearGradient(0, 0, 1000, 0,
+        new int[] {0xffffa674, 0xffffd1ad, 0xffffb9dd, 0xffbac6ff, 0xffe6f4ff}, null, CLAMP);
+
+    HeroArt(float radius) {
+        this.radius = radius;
+        // A 1000-unit canvas keeps both curves independent of device density.
+        sun.moveTo(548, -8);
+        sun.cubicTo(900, 97, 971, 437, 734, 649);
+        sun.cubicTo(621, 755, 431, 824, 178, 850);
+        sun.lineTo(1010, 1010);
+        sun.lineTo(1010, -8);
+        sun.close();
+
+        edge.moveTo(-8, 807);
+        edge.cubicTo(252, 659, 544, 659, 784, 798);
+        edge.cubicTo(873, 850, 952, 908, 1010, 960);
+        ribbon.set(edge);
+        ribbon.lineTo(1010, 1010);
+        ribbon.lineTo(-8, 1010);
+        ribbon.close();
+    }
+
+    @Override protected void onBoundsChange(Rect b) {
+        clip.reset();
+        clip.addRoundRect(0, 0, b.width(), b.height(), radius, radius, Path.Direction.CW);
+        paint.setStrokeWidth(Math.max(1.6f, radius * 39f / Math.max(1, b.width())));
+    }
+
+    /** Protect the actual text lines, including wrapped titles and enlarged text. */
+    void protect(int l, int t, int r, int b, int width, int height) {
+        if (protectedWidth == width && protectedHeight == height
+            && text.left == l && text.right == r && text.top == t && text.bottom == b) return;
+        protectedWidth = width;
+        protectedHeight = height;
+        text.set(l, t, r, b);
+        float dx = Math.max(1, width * .26f), dy = Math.max(1, height * .27f);
+        float x = dx / (r - l + 2 * dx), y = dy / (b - t + 2 * dy);
+        Shader across = new LinearGradient(l - dx, 0, r + dx, 0,
+            new int[] {0, 0xa6000000, 0xa6000000, 0}, new float[] {0, x, 1 - x, 1}, CLAMP);
+        Shader down = new LinearGradient(0, t - dy, 0, b + dy,
+            new int[] {0, Color.BLACK, Color.BLACK, 0}, new float[] {0, y, 1 - y, 1}, CLAMP);
+        shade.setShader(new ComposeShader(across, down, PorterDuff.Mode.DST_IN));
+        invalidateSelf();
+    }
+
+    @Override public void draw(Canvas canvas) {
+        Rect b = getBounds();
+        if (b.isEmpty()) return;
+        int outer = canvas.save();
+        canvas.translate(b.left, b.top);
+        canvas.clipPath(clip);
+        int art = canvas.save();
+        canvas.scale(b.width() / 1000f, b.height() / 1000f);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setShader(sky);
+        canvas.drawRect(0, 0, 1000, 1000, paint);
+        paint.setShader(hot);
+        canvas.drawPath(sun, paint);
+        paint.setShader(glow);
+        canvas.drawRect(0, 0, 1000, 1000, paint);
+        paint.setShader(spectrum);
+        canvas.drawPath(ribbon, paint);
+        paint.setShader(depth);
+        canvas.drawPath(ribbon, paint);
+        paint.setShader(rim);
+        paint.setStyle(Paint.Style.STROKE);
+        canvas.drawPath(edge, paint);
+        canvas.restoreToCount(art);
+        if (!text.isEmpty()) canvas.drawRect(0, 0, b.width(), b.height(), shade);
+        canvas.restoreToCount(outer);
+    }
+
+    @Override public void setAlpha(int alpha) {
+        paint.setAlpha(alpha);
+        shade.setAlpha(alpha);
+        invalidateSelf();
+    }
+
+    @Override public void setColorFilter(ColorFilter filter) {
+        paint.setColorFilter(filter);
+        invalidateSelf();
+    }
+
+    @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
 }

@@ -1,8 +1,8 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.mureqo.aboutgradient" android:versionCode="7" android:versionName="0.7">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.mureqo.aboutgradient" android:versionCode="8" android:versionName="0.8-beta">
  <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34"/>
  <application android:label="About Gradient" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:supportsRtl="true">
   <meta-data android:name="xposedmodule" android:value="true"/>
-  <meta-data android:name="xposeddescription" android:value="ColorOS-inspired device information; read-only system data"/>
+  <meta-data android:name="xposeddescription" android:value="About device with local artwork and read-only system information"/>
   <meta-data android:name="xposedminversion" android:value="82"/>
   <meta-data android:name="xposedscope" android:value="com.android.settings"/>
  </application>

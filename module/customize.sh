@@ -2,7 +2,7 @@
 [ "$BOOTMODE" = true ] || abort "Install from Magisk app, not recovery"
 case "$API" in ""|*[!0-9]*) abort "Cannot determine Android API";; esac
 [ "$API" -ge 28 ] || abort "Android 9 or newer required"
-ui_print "- About Gradient 0.7 beta"
+ui_print "- About Gradient 0.8 beta"
 ui_print "- Systemless APK; no launcher icon"
 ui_print "- Requires a compatible LSPosed framework"
 ui_print "- Enable module in LSPosed, scope: Settings"
