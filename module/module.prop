@@ -1,7 +1,7 @@
 id=about_gradient
-name=About Gradient
-version=0.8-beta
-versionCode=8
+name=OP About Phone
+version=0.9-beta
+versionCode=9
 author=mureqo
 description=ColorOS-inspired About device in compatible Android Settings via LSPosed. Real ROM and hardware information, no spoofing.
 updateJson=https://raw.githubusercontent.com/mureqo/about-gradient/main/update.json

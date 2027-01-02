@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9 beta
+- Rename the module to OP About Phone. Keep the module ID, APK package and update feed for existing installations.
+- Long-press the identity banner: fade out, brief fireworks without text, fade in. Avoid repeated triggers; respect disabled system animations.
+- Preserve real device and ROM information and the Settings-only hook.
+
 ## 0.8 beta
 - Draw intersecting orange and red, violet and blue arcs locally behind the device information. The text shading follows the actual line bounds.
 - Show the reported ROM name, its version and Android release on separate lines. Generic Android shows its release once.

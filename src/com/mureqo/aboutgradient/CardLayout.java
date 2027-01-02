@@ -34,6 +34,9 @@ final class CardLayout {
 
     static final class Banner extends LinearLayout {
         private final HeroArt art;
+        private final BannerCelebration celebration;
+        private android.animation.ValueAnimator animation;
+        private float progress;
 
         Banner(Context c, int radius) {
             super(c);
@@ -41,6 +44,58 @@ final class CardLayout {
             setGravity(Gravity.CENTER);
             art = new HeroArt(radius);
             setBackground(art);
+            boolean dark = (c.getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+            celebration = new BannerCelebration(radius, c.getResources().getDisplayMetrics().density, dark);
+            setFocusable(true);
+            setOnLongClickListener(view -> {
+                celebrate();
+                return true;
+            });
+        }
+
+        private void celebrate() {
+            if (animation != null || !isAttachedToWindow()
+                    || !android.animation.ValueAnimator.areAnimatorsEnabled()) return;
+            android.animation.ValueAnimator animator = android.animation.ValueAnimator.ofFloat(0f, 1f);
+            animation = animator;
+            animator.setDuration(CelebrationTiming.DURATION_MS);
+            animator.setInterpolator(new android.view.animation.LinearInterpolator());
+            animator.addUpdateListener(value -> {
+                progress = (Float) value.getAnimatedValue();
+                invalidate();
+            });
+            animator.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override public void onAnimationEnd(android.animation.Animator ended) {
+                    if (animation != ended) return;
+                    animation = null;
+                    progress = 0f;
+                    invalidate();
+                }
+            });
+            animator.start();
+        }
+
+        @Override public void draw(Canvas canvas) {
+            if (animation == null) {
+                super.draw(canvas);
+                return;
+            }
+            int alpha = Math.round(255f * CelebrationTiming.opacity(progress));
+            if (alpha == 255) {
+                super.draw(canvas);
+            } else if (alpha > 0) {
+                int layer = canvas.saveLayerAlpha(0f, 0f, getWidth(), getHeight(), alpha);
+                super.draw(canvas);
+                canvas.restoreToCount(layer);
+            }
+            celebration.draw(canvas, getWidth(), getHeight(), progress);
+        }
+
+        @Override protected void onDetachedFromWindow() {
+            if (animation != null) animation.cancel();
+            super.onDetachedFromWindow();
         }
 
         @Override protected void onMeasure(int width, int height) {
